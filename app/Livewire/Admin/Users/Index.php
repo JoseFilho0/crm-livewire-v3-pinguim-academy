@@ -6,11 +6,14 @@ use App\Enum\Can;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class Index extends Component
 {
+    public ?string $search = null;
+
     public function mount(): void
     {
         $this->authorize(Can::BE_AN_ADMIN->value);
@@ -24,7 +27,12 @@ class Index extends Component
     #[Computed]
     public function users(): Collection
     {
-        return User::all();
+        return User::query()
+            ->when($this->search, function ($query) {
+                $query->where(DB::raw('LOWER(name)'), 'like', strtolower("%{$this->search}%"))
+                    ->orWhere(DB::raw('LOWER(email)'), 'like', strtolower("%{$this->search}%"));
+            })
+            ->get();
     }
 
     #[Computed]
