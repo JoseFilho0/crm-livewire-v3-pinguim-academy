@@ -5,7 +5,7 @@
         <div class="w-full sm:w-1/3">
             <x-input icon="o-magnifying-glass" wire:model.live="search" class="input-sm" placeholder="Pesquisar..." />
         </div>
-        <div class="w-full max-w-xs sm:min-w-0 sm:flex-1">
+        <div class="w-full flex items-center gap-2">
             <x-choices
                 class="select-sm"
                 placeholder="Filtrar por permissões..."
@@ -15,6 +15,14 @@
                 search-function="filterPermissions"
                 searchable
                 no-result-text="Nenhuma permissão encontrada"
+            />
+
+            <x-checkbox
+                wire:model.live="search_trash"
+                label="Mostrar apenas usuários excluídos"
+                class="checkbox-sm checkbox-primary"
+                right
+                tight
             />
         </div>
     </div>
@@ -26,8 +34,12 @@
             @endforeach
         @endscope
 
-        @scope('actions', $users)
-            <x-button wire:click="delete({{ $users->id }})" icon="o-trash" class="btn-sm" spinner />
+        @scope('actions', $user)
+            @if(!$user->trashed())
+                <x-button wire:click="delete({{ $user->id }})" icon="o-trash" class="btn-sm" spinner />
+            @else
+                <x-button wire:click="restore({{ $user->id }})" icon="o-arrow-path-rounded-square" class="btn-sm" spinner />
+            @endif
         @endscope
     </x-table>
 </div>
