@@ -5,7 +5,7 @@ namespace App\Livewire\Admin\Users;
 use App\Enum\Can;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\{Builder, Collection};
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -13,6 +13,8 @@ use Livewire\Component;
 class Index extends Component
 {
     public ?string $search = null;
+
+    public array $search_permissions = [];
 
     public function mount(): void
     {
@@ -27,11 +29,14 @@ class Index extends Component
     #[Computed]
     public function users(): Collection
     {
+        $this->validate(['search_permissions' => 'exists:permissions,id']);
+
         return User::query()
             ->when($this->search, function ($query) {
                 $query->where(DB::raw('LOWER(name)'), 'like', strtolower("%{$this->search}%"))
                     ->orWhere(DB::raw('LOWER(email)'), 'like', strtolower("%{$this->search}%"));
             })
+            ->when($this->search_permissions, fn (Builder $q) => $q->whereRaw('(select count(*) from permission_user where permission_id in (?) and user_id = users.id) > 0', [$this->search_permissions]))
             ->get();
     }
 
