@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\Users;
 
 use App\Enum\Can;
-use App\Models\User;
+use App\Models\{Permission, User};
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\{Builder, Collection};
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -14,9 +14,14 @@ class Index extends Component
 {
     public ?string $search = null;
 
+    public array $search_permissions = [];
+
+    public Collection $permissionsToSearch;
+
     public function mount(): void
     {
         $this->authorize(Can::BE_AN_ADMIN->value);
+        $this->filterPermissions();
     }
 
     public function render(): View
@@ -27,10 +32,21 @@ class Index extends Component
     #[Computed]
     public function users(): Collection
     {
+        $this->validate(['search_permissions' => 'exists:permissions,id']);
+
         return User::query()
             ->when($this->search, function ($query) {
-                $query->where(DB::raw('LOWER(name)'), 'like', strtolower("%{$this->search}%"))
-                    ->orWhere(DB::raw('LOWER(email)'), 'like', strtolower("%{$this->search}%"));
+                $term = strtolower("%{$this->search}%");
+
+                $query->where(function (Builder $query) use ($term) {
+                    $query->where(DB::raw('LOWER(name)'), 'like', $term)
+                        ->orWhere(DB::raw('LOWER(email)'), 'like', $term);
+                });
+            })
+            ->when($this->search_permissions, function (Builder $query, array $permissionIds) {
+                $query->whereHas('permissions', function (Builder $permissions) use ($permissionIds) {
+                    $permissions->whereIn('permissions.id', $permissionIds);
+                });
             })
             ->get();
     }
@@ -44,5 +60,13 @@ class Index extends Component
             ['key' => 'email', 'label' => 'Email'],
             ['key' => 'permissions', 'label' => 'Permissões'],
         ];
+    }
+
+    public function filterPermissions(?string $value = null): void
+    {
+        $this->permissionsToSearch = Permission::query()
+            ->when($value, fn (Builder $q) => $q->where('key', 'like', "%{$value}%"))
+            ->orderBy('key')
+            ->get();
     }
 }
