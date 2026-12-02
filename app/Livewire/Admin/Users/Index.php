@@ -33,10 +33,18 @@ class Index extends Component
 
         return User::query()
             ->when($this->search, function ($query) {
-                $query->where(DB::raw('LOWER(name)'), 'like', strtolower("%{$this->search}%"))
-                    ->orWhere(DB::raw('LOWER(email)'), 'like', strtolower("%{$this->search}%"));
+                $term = strtolower("%{$this->search}%");
+
+                $query->where(function (Builder $query) use ($term) {
+                    $query->where(DB::raw('LOWER(name)'), 'like', $term)
+                        ->orWhere(DB::raw('LOWER(email)'), 'like', $term);
+                });
             })
-            ->when($this->search_permissions, fn (Builder $q) => $q->whereRaw('(select count(*) from permission_user where permission_id in (?) and user_id = users.id) > 0', [$this->search_permissions]))
+            ->when($this->search_permissions, function (Builder $query, array $permissionIds) {
+                $query->whereHas('permissions', function (Builder $permissions) use ($permissionIds) {
+                    $permissions->whereIn('permissions.id', $permissionIds);
+                });
+            })
             ->get();
     }
 
