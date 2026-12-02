@@ -16,6 +16,8 @@ class Index extends Component
 
     public array $search_permissions = [];
 
+    public ?bool $search_trash = false;
+
     public Collection $permissionsToSearch;
 
     public function mount(): void
@@ -47,6 +49,9 @@ class Index extends Component
                 $query->whereHas('permissions', function (Builder $permissions) use ($permissionIds) {
                     $permissions->whereIn('permissions.id', $permissionIds);
                 });
+            })
+            ->when($this->search_trash, function (Builder $query) {
+                $query->onlyTrashed();
             })
             ->get();
     }
