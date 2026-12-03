@@ -42,6 +42,7 @@ class Index extends Component
         $this->validate(['search_permissions' => 'exists:permissions,id']);
 
         return User::query()
+            ->with('permissions')
             ->when($this->search, function ($query) {
                 $term = strtolower("%{$this->search}%");
 
