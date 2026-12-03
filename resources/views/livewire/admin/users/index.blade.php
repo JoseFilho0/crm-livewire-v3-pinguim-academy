@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <x-table :headers="$this->headers" :rows="$this->users" :sort-by="$sortBy">
+    <x-table :headers="$this->headers" :rows="$this->users" :sort-by="$sortBy" with-pagination>
         @scope('header_name', $header)
             {{ $header['label'] }} 
         @endscope
