@@ -20,6 +20,8 @@ class Index extends Component
 
     public Collection $permissionsToSearch;
 
+    public array $sortBy = ['column' => 'name', 'direction' => 'asc'];
+
     public function mount(): void
     {
         $this->authorize(Can::BE_AN_ADMIN->value);
@@ -53,6 +55,7 @@ class Index extends Component
             ->when($this->search_trash, function (Builder $query) {
                 $query->onlyTrashed();
             })
+            ->orderBy($this->sortBy['column'], $this->sortBy['direction'])
             ->get();
     }
 
