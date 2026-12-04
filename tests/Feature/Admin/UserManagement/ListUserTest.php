@@ -97,6 +97,17 @@ it('should be able to filter by permission key', function () {
         });
 });
 
+it('removes the deleted user from the active list when notified', function () {
+    actingAs(User::factory()->admin()->create());
+    $user = User::factory()->create();
+
+    $list = Livewire::test(Index::class)->assertSee($user->email);
+
+    $user->delete();
+
+    $list->dispatch('user::deleted')->assertDontSee($user->email);
+});
+
 it('should be able to list deleted users', function () {
     $admin        = User::factory()->admin()->create(['name' => 'Joe Doe', 'email' => 'admin@gmail.com']);
     $delededUsers = User::factory()->count(2)->create(['deleted_at' => now()]);
@@ -139,6 +150,22 @@ it('should be able to sort by name', function () {
 
             return true;
         });
+});
+
+it('returns to the first page when toggling the deleted users filter', function () {
+    actingAs(User::factory()->admin()->create());
+    User::factory()->count(11)->create();
+    User::factory()->count(11)->create(['deleted_at' => now()]);
+
+    Livewire::test(Index::class)
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->set('search_trash', true)
+        ->assertSet('paginators.page', 1)
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->set('search_trash', false)
+        ->assertSet('paginators.page', 1);
 });
 
 it('should be able to paginate the result', function () {
