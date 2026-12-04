@@ -29,6 +29,8 @@ class Delete extends Component
 
     public function destroy(): void
     {
+        abort_if($this->user->is(auth()->user()), 403, 'Você não pode excluir sua própria conta.');
+
         $this->validate();
         $this->user->delete();
         $this->user->notify(new UserDeletedNotification());

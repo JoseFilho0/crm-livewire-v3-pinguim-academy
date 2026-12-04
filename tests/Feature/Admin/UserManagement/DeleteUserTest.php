@@ -50,3 +50,18 @@ it('should send a notification to the user telling him that his has no long acce
 
     Notification::assertSentTo($forDeletion, UserDeletedNotification::class);
 });
+
+it('prevents the logged-in user from deleting their own account', function () {
+    Notification::fake();
+    $user = User::factory()->admin()->create();
+
+    Livewire::actingAs($user)
+        ->test(Delete::class, ['user' => $user])
+        ->set('confirmation_confirmation', 'DART VADER')
+        ->call('destroy')
+        ->assertForbidden()
+        ->assertNotDispatched('user::deleted');
+
+    assertNotSoftDeleted('users', ['id' => $user->id]);
+    Notification::assertNothingSent();
+});

@@ -38,10 +38,10 @@
         @endscope
 
         @scope('actions', $user)
-            @if(!$user->trashed())
-                <livewire:admin.users.delete :$user wire:key="delete-btn-{{ $user->id }}" />
-            @else
+            @if($user->trashed())
                 <x-button wire:click="restore({{ $user->id }})" icon="o-arrow-path-rounded-square" class="btn-sm" spinner />
+            @elseif(!$user->is(auth()->user()))
+                <livewire:admin.users.delete :$user wire:key="delete-btn-{{ $user->id }}" />
             @endif
         @endscope
     </x-table>
