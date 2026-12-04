@@ -8,14 +8,12 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\{Builder, Collection};
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Livewire\Attributes\Computed;
+use Livewire\Attributes\{Computed, On};
 use Livewire\{Component, WithPagination};
 
 class Index extends Component
 {
     use WithPagination;
-
-    protected $listeners = ['user::deleted' => '$refresh'];
 
     public ?string $search = null;
 
@@ -33,6 +31,7 @@ class Index extends Component
         $this->filterPermissions();
     }
 
+    #[On('user::deleted')]
     public function render(): View
     {
         return view('livewire.admin.users.index');
