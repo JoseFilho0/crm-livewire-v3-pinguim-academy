@@ -152,6 +152,22 @@ it('should be able to sort by name', function () {
         });
 });
 
+it('returns to the first page when toggling the deleted users filter', function () {
+    actingAs(User::factory()->admin()->create());
+    User::factory()->count(11)->create();
+    User::factory()->count(11)->create(['deleted_at' => now()]);
+
+    Livewire::test(Index::class)
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->set('search_trash', true)
+        ->assertSet('paginators.page', 1)
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->set('search_trash', false)
+        ->assertSet('paginators.page', 1);
+});
+
 it('should be able to paginate the result', function () {
     $admin = User::factory()->admin()->create(['name' => 'Joe Doe', 'email' => 'admin@gmail.com']);
     User::factory()->withPermission(Can::TESTING)->count(30)->create();

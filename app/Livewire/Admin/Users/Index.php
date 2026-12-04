@@ -37,6 +37,11 @@ class Index extends Component
         return view('livewire.admin.users.index');
     }
 
+    public function updatedSearchTrash(): void
+    {
+        $this->resetPage();
+    }
+
     #[Computed]
     public function users(): LengthAwarePaginator
     {
