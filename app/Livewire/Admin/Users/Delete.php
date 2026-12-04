@@ -7,9 +7,12 @@ use App\Notifications\UserDeletedNotification;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use Mary\Traits\Toast;
 
 class Delete extends Component
 {
+    use Toast;
+
     public User $user;
 
     #[Rule(['required', 'confirmed'])]
@@ -30,6 +33,7 @@ class Delete extends Component
         $this->user->delete();
         $this->user->notify(new UserDeletedNotification());
         $this->reset('modal', 'confirmation_confirmation');
+        $this->success('Usuário excluído com sucesso.');
         $this->dispatch('user::deleted');
     }
 }
