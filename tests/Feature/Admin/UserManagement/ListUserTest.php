@@ -97,6 +97,17 @@ it('should be able to filter by permission key', function () {
         });
 });
 
+it('removes the deleted user from the active list when notified', function () {
+    actingAs(User::factory()->admin()->create());
+    $user = User::factory()->create();
+
+    $list = Livewire::test(Index::class)->assertSee($user->email);
+
+    $user->delete();
+
+    $list->dispatch('user::deleted')->assertDontSee($user->email);
+});
+
 it('should be able to list deleted users', function () {
     $admin        = User::factory()->admin()->create(['name' => 'Joe Doe', 'email' => 'admin@gmail.com']);
     $delededUsers = User::factory()->count(2)->create(['deleted_at' => now()]);

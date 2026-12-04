@@ -29,6 +29,7 @@ class Delete extends Component
         $this->validate();
         $this->user->delete();
         $this->user->notify(new UserDeletedNotification());
+        $this->reset('modal', 'confirmation_confirmation');
         $this->dispatch('user::deleted');
     }
 }

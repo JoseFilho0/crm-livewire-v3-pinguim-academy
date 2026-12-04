@@ -13,8 +13,10 @@ it('should be able to delete a user', function () {
     $forDeletion = User::factory()->create();
 
     Livewire::test(Delete::class, ['user' => $forDeletion])
+        ->set('modal', true)
         ->set('confirmation_confirmation', 'DART VADER')
         ->call('destroy')
+        ->assertSet('modal', false)
         ->assertDispatched('user::deleted');
 
     assertSoftDeleted('users', [

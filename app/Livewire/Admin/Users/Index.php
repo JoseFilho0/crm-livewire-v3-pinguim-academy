@@ -15,6 +15,8 @@ class Index extends Component
 {
     use WithPagination;
 
+    protected $listeners = ['user::deleted' => '$refresh'];
+
     public ?string $search = null;
 
     public array $search_permissions = [];

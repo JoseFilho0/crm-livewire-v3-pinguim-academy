@@ -39,7 +39,7 @@
 
         @scope('actions', $user)
             @if(!$user->trashed())
-                <x-button wire:click="delete({{ $user->id }})" icon="o-trash" class="btn-sm" spinner />
+                <livewire:admin.users.delete :$user wire:key="delete-btn-{{ $user->id }}" />
             @else
                 <x-button wire:click="restore({{ $user->id }})" icon="o-arrow-path-rounded-square" class="btn-sm" spinner />
             @endif
