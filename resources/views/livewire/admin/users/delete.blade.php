@@ -1,3 +1,9 @@
 <div>
-    {{-- Knowing others is intelligence; knowing yourself is true wisdom. --}}
+    <button wire:click="$set('modal', true)">
+        Delete User
+    </button>
+
+    @if ($modal)
+        
+    @endif
 </div>
