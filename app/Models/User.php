@@ -29,6 +29,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function deletedBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'deleted_by')->withTrashed();
+    }
+
     public function restoredBy(): BelongsTo
     {
         return $this->belongsTo(self::class, 'restored_by')->withTrashed();

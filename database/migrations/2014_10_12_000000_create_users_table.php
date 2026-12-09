@@ -19,6 +19,9 @@ return new class () extends Migration {
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('restored_at')->nullable();
+            $table->foreignId('restored_by')->nullable()->constrained('users')->nullOnDelete();
         });
     }
 
