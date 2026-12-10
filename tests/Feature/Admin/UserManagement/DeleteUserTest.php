@@ -12,7 +12,7 @@ it('should be able to delete a user', function () {
     $user        = User::factory()->admin()->create();
     $forDeletion = User::factory()->create();
 
-    Livewire::test(Delete::class, ['user' => $forDeletion])
+    Livewire::actingAs($user)->test(Delete::class, ['user' => $forDeletion])
         ->set('modal', true)
         ->set('confirmation_confirmation', 'DART VADER')
         ->call('destroy')
@@ -20,15 +20,18 @@ it('should be able to delete a user', function () {
         ->assertDispatched('user::deleted');
 
     assertSoftDeleted('users', [
-        'id' => $forDeletion->id,
+        'id'         => $forDeletion->id,
+        'deleted_by' => $user->id,
     ]);
+
+    expect($forDeletion->refresh()->deletedBy->is($user))->toBeTrue();
 });
 
 it('should have a confirmation before deletion', function () {
     $user        = User::factory()->admin()->create();
     $forDeletion = User::factory()->create();
 
-    Livewire::test(Delete::class, ['user' => $forDeletion])
+    Livewire::actingAs($user)->test(Delete::class, ['user' => $forDeletion])
         ->call('destroy')
         ->assertHasErrors(['confirmation' => 'confirmed'])
         ->assertNotDispatched('user::deleted');
@@ -36,6 +39,8 @@ it('should have a confirmation before deletion', function () {
     assertNotSoftDeleted('users', [
         'id' => $forDeletion->id,
     ]);
+
+    expect($forDeletion->refresh()->deleted_by)->toBeNull();
 });
 
 it('should send a notification to the user telling him that his has no long access to the application', function () {
@@ -44,7 +49,7 @@ it('should send a notification to the user telling him that his has no long acce
     $user        = User::factory()->admin()->create();
     $forDeletion = User::factory()->create();
 
-    Livewire::test(Delete::class, ['user' => $forDeletion])
+    Livewire::actingAs($user)->test(Delete::class, ['user' => $forDeletion])
         ->set('confirmation_confirmation', 'DART VADER')
         ->call('destroy');
 
