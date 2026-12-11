@@ -8,7 +8,7 @@ use function Pest\Laravel\actingAs;
 
 it('should be able to show all details of the user in the component', function () {
     $admin = User::factory()->admin()->create();
-    $user  = User::factory()->deleted()->create();
+    $user  = User::factory()->deleted()->create(['deleted_by' => $admin->id]);
 
     actingAs($admin);
 
@@ -21,16 +21,20 @@ it('should be able to show all details of the user in the component', function (
         ->assertSee($user->created_at->format('d/m/Y H:i:s'))
         ->assertSee($user->updated_at->format('d/m/Y H:i:s'))
         ->assertSee($user->deleted_at->format('d/m/Y H:i:s'))
-        ->assertSee($user->deleted_by->name ?? 'N/A');
+        ->assertSee($admin->name);
 });
 
 it('should open the user details modal', function () {
     $admin = User::factory()->admin()->create();
-    $user  = User::factory()->deleted()->create();
+    $user  = User::factory()->create();
 
     actingAs($admin);
 
     Livewire::test(Show::class)
-        ->call('loadUser', $user->id)
-        ->assertSet('modal', true);
+        ->assertSet('modal', false)
+        ->dispatch('user::show', id: $user->id)
+        ->assertSet('modal', true)
+        ->assertSet('user.id', $user->id)
+        ->assertSee($user->email)
+        ->assertDontSee('Excluído em');
 });
