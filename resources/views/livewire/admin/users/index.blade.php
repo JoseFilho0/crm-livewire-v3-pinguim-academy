@@ -38,11 +38,22 @@
         @endscope
 
         @scope('actions', $user)
-            @if($user->trashed())
-                <livewire:admin.users.restore :$user wire:key="restore-btn-{{ $user->id }}" />
-            @elseif(!$user->is(auth()->user()))
-                <livewire:admin.users.delete :$user wire:key="delete-btn-{{ $user->id }}" />
-            @endif
+            <div class="flex items-center space-x-2">
+                <x-button
+                    icon="o-eye"
+                    class="btn-sm"
+                    wire:key="show-btn-{{ $user->id }}"
+                    aria-label="Visualizar usuário"
+                    wire:click="$dispatchTo('admin.users.show', 'user::show', { id: {{ $user->id }} })"
+                />
+                @if($user->trashed())
+                    <livewire:admin.users.restore :$user wire:key="restore-btn-{{ $user->id }}" />
+                @elseif(!$user->is(auth()->user()))
+                    <livewire:admin.users.delete :$user wire:key="delete-btn-{{ $user->id }}" />
+                @endif
+            </div>
         @endscope
     </x-table>
+
+    <livewire:admin.users.show />
 </div>
